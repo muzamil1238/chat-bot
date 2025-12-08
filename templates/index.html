@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>ChatBot (OpenAI)</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+    <div class="chat-container">
+        <h2>AI ChatBot (OpenAI)</h2>
+
+        <div id="chat-box"></div>
+
+        <div class="input-area">
+            <input type="text" id="user-input" placeholder="Type your message...">
+            <button onclick="sendMessage()">Send</button>
+        </div>
+    </div>
+
+<script>
+function sendMessage() {
+    let userInput = document.getElementById("user-input");
+    let message = userInput.value.trim();
+    if (message === "") return;
+
+    let chatBox = document.getElementById("chat-box");
+
+    // Show User Message
+    chatBox.innerHTML += `<div class="user-msg">${message}</div>`;
+
+    // Send to backend
+    fetch("/ask", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({message: message})
+    })
+    .then(res => res.json())
+    .then(data => {
+        chatBox.innerHTML += `<div class="bot-msg">${data.reply}</div>`;
+        chatBox.scrollTop = chatBox.scrollHeight;
+    });
+
+    userInput.value = "";
+}
+</script>
+
+</body>
+</html>
